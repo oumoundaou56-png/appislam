@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mon Journal Islamique ✨</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8B4A6B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Journal Islam">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-cream: #FFF8F9;
+            --rose-blush: #FFE8ED;
+            --rose-soft: #FFCCD5;
+            --rose-medium: #F8A5B8;
+            --rose-deep: #E76F8A;
+            --plum: #8B4A6B;
+            --plum-dark: #5D3A4D;
+            --gold: #C9A050;
+            --gold-light: #F5E6C8;
+            --cream: #FFFDFB;
+            --text-dark: #3D2D35;
+            --text-soft: #7A6570;
+            --success: #7BAF7F;
+            --success-soft: #E8F5EA;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--rose-cream);
+            min-height: 100vh;
+            color: var(--text-dark);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(248, 165, 184, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(201, 160, 80, 0.15) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Install Banner */
+        .install-banner {
+            display: none;
+            position: fixed;
+            bottom: 80px;
+            left: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, var(--plum), var(--plum-dark));
+            color: white;
+            padding: 1rem 1.2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(139, 74, 107, 0.4);
+            z-index: 1001;
+            animation: slideUp 0.4s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .install-banner.show { display: block; }
+        .install-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .install-banner-icon { font-size: 2rem; }
+        .install-banner-text { flex: 1; }
+        .install-banner-title { font-weight: 700; font-size: 0.95rem; }
+        .install-banner-subtitle { font-size: 0.8rem; opacity: 0.9; }
+        .install-banner-btn {
+            background: var(--gold);
+            color: var(--plum-dark);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .install-banner-close {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--plum) 0%, var(--plum-dark) 100%);
+            padding: 2.5rem 1.5rem;
+            padding-top: calc(2.5rem + env(safe-area-inset-top));
+            text-align: center;
+            position: relative;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .bismillah {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            color: var(--gold-light);
+            margin-bottom: 0.8rem;
+            text-shadow: 0 2px 15px rgba(201, 160, 80, 0.4);
+        }
+        .header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            color: white;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+        .header .date-display {
+            color: var(--rose-soft);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 1rem 0.5rem;
+            background: white;
+            box-shadow: 0 4px 20px rgba(139, 74, 107, 0.08);
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-tab {
+            padding: 0.5rem 0.9rem;
+            border: 2px solid transparent;
+            background: var(--rose-cream);
+            color: var(--plum);
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 0.75rem;
+            transition: all 0.3s;
+        }
+        .nav-tab:hover {
+            background: var(--rose-blush);
+            transform: translateY(-2px);
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--rose-deep) 0%, var(--plum) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 111, 138, 0.4);
+        }
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+        }
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 25px rgba(139, 74, 107, 0.06);
+            border: 1px solid var(--rose-blush);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--rose-medium), var(--plum), var(--gold));
+        }
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: var(--plum-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        .prayer-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.6rem;
+        }
+        .prayer-item {
+            text-align: center;
+            padding: 1rem 0.3rem;
+            border-radius: 14px;
+            background: linear-gradient(145deg, var(--rose-cream), var(--rose-blush));
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .prayer-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(139, 74, 107, 0.15);
+        }
+        .prayer-item:active {
+            transform: scale(0.95);
+        }
+        .prayer-item.completed {
+            background: linear-gradient(145deg, var(--success-soft), #d4edda);
+            border-color: var(--success);
+        }
+        .prayer-item.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 5px; right: 5px;
+            width: 18px; height: 18px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .prayer-item .prayer-name {
+            font-weight: 700;
+            color: var(--plum);
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+        .prayer-item .prayer-arabic {
+            font-family: 'Amiri', serif;
+            color: var(--text-soft);
+            font-size: 1.1rem;
+        }
+        .dhikr-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.2rem;
+            background: linear-gradient(135deg, white, var(--rose-cream));
+            border-radius: 14px;
+            border-left: 4px solid var(--gold);
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .dhikr-text { flex: 1; min-width: 150px; }
+        .dhikr-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            color: var(--plum-dark);
+        }
+        .dhikr-translation {
+            font-size: 0.8rem;
+            color: var(--text-soft);
+        }
+        .dhikr-counter {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .counter-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--plum), var(--plum-dark));
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .counter-btn:hover { transform: scale(1.1); }
+        .counter-btn:active { transform: scale(0.9); }
+        .counter-display { text-align: center; }
+        .counter-value {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--plum);
+            display: block;
+        }
+        .counter-target {
+            font-size: 0.7rem;
+            color: var(--text-soft);
+        }
+        .checklist { display: grid; gap: 0.6rem; }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.9rem 1rem;
+            background: var(--rose-cream);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .checklist-item:hover { background: var(--rose-blush); }
+        .checklist-item:active { transform: scale(0.98); }
+        .checklist-item.checked {
+            background: var(--success-soft);
+            border-color: var(--success);
+        }
+        .checkbox {
+            width: 24px; height: 24px;
+            border: 2px solid var(--plum);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .checklist-item.checked .checkbox {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s;
+        }
+        .checklist-item.checked .checkbox::after {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .checklist-text { flex: 1; }
+        .checklist-text .main {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+        .checklist-text .sub {
+            font-size: 0.75rem;
+            color: var(--text-soft);
+            margin-top: 0.15rem;
+        }
+        .learning-card {
+            background: linear-gradient(135deg, var(--gold-light), white);
+            border: 2px solid var(--gold);
+            text-align: center;
+            padding: 2rem;
+        }
+        .learning-card::before { background: var(--gold); }
+        .learning-label {
+            font-size: 0.7rem;
+            color: var(--plum);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        .learning-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 2.5rem;
+            color: var(--plum-dark);
+            margin: 0.5rem 0;
+        }
+        .learning-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            color: var(--plum);
+            font-weight: 600;
+        }
+        .learning-meaning {
+            color: var(--text-soft);
+            font-style: italic;
+        }
+        .hadith-card {
+            background: var(--rose-cream);
+            padding: 1.5rem;
+            border-radius: 14px;
+            position: relative;
+            margin-top: 1rem;
+        }
+        .hadith-card::before {
+            content: '"';
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.5rem;
+            color: var(--gold);
+            position: absolute;
+            top: -5px; left: 10px;
+        }
+        .hadith-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            line-height: 1.8;
+            padding-left: 1rem;
+        }
+        .hadith-source {
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.8rem;
+            color: var(--plum);
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        .dua-card {
+            padding: 1.2rem;
+            background: linear-gradient(135deg, white, var(--rose-cream));
+            border-radius: 14px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--gold);
+        }
+        .dua-title {
+            font-weight: 700;
+            color: var(--plum);
+            margin-bottom: 0.6rem;
+            font-size: 0.85rem;
+        }
+        .dua-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            line-height: 1.9;
+            text-align: right;
+            direction: rtl;
+            margin-bottom: 0.6rem;
+            padding: 0.6rem;
+            background: rgba(201, 160, 80, 0.08);
+            border-radius: 8px;
+        }
+        .dua-transliteration {
+            font-style: italic;
+            color: var(--plum);
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .dua-translation {
+            color: var(--text-soft);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .routine-time {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background: linear-gradient(135deg, var(--rose-medium), var(--plum));
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .journal-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 2px solid var(--rose-blush);
+            border-radius: 14px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            background: var(--rose-cream);
+            color: var(--text-dark);
+            transition: all 0.3s;
+            line-height: 1.6;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .journal-area:focus {
+            outline: none;
+            border-color: var(--plum);
+            box-shadow: 0 0 0 3px rgba(139, 74, 107, 0.1);
+        }
+        .course-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 0.7rem;
+            border: 1px solid var(--rose-blush);
+            cursor: pointer;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .course-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 74, 107, 0.1);
+        }
+        .course-item:active {
+            transform: scale(0.98);
+        }
+        .course-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--rose-medium), var(--plum));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .course-info { flex: 1; }
+        .course-name {
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+        .course-progress-bar {
+            height: 6px;
+            background: var(--rose-blush);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .course-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--rose-deep), var(--plum), var(--gold));
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+        .course-percentage {
+            font-weight: 700;
+            color: var(--plum);
+            font-size: 1rem;
+            min-width: 40px;
+            text-align: right;
+        }
+        .progress-ring {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+        .progress-item { text-align: center; }
+        .progress-circle {
+            width: 90px; height: 90px;
+            border-radius: 50%;
+            background: conic-gradient(var(--plum) var(--progress, 0%), var(--rose-blush) 0%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(139, 74, 107, 0.12);
+        }
+        .progress-circle::before {
+            content: '';
+            width: 70px; height: 70px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .progress-value {
+            position: relative;
+            font-weight: 700;
+            color: var(--plum);
+            font-size: 1rem;
+        }
+        .progress-label {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            font-weight: 600;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 1.2rem 0.8rem;
+            background: linear-gradient(145deg, var(--rose-cream), white);
+            border-radius: 14px;
+            border: 1px solid var(--rose-blush);
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--plum);
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-soft);
+            margin-top: 0.2rem;
+        }
+        .motivation-card {
+            background: linear-gradient(135deg, var(--plum), var(--plum-dark));
+            color: white;
+            text-align: center;
+            padding: 2rem 1.5rem;
+        }
+        .motivation-card::before { background: var(--gold); }
+        .motivation-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+        .motivation-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+        }
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.4rem;
+            margin-top: 1rem;
+        }
+        .week-day {
+            text-align: center;
+            padding: 0.7rem 0.2rem;
+            border-radius: 10px;
+            background: var(--rose-cream);
+        }
+        .week-day.today {
+            background: linear-gradient(135deg, var(--rose-medium), var(--plum));
+            color: white;
+            box-shadow: 0 3px 10px rgba(139, 74, 107, 0.3);
+        }
+        .week-day .day-name {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .week-day .day-num {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .week-day .day-status { font-size: 0.8rem; margin-top: 0.2rem; }
+        .save-btn {
+            position: fixed;
+            bottom: calc(1.5rem + env(safe-area-inset-bottom));
+            right: 1.5rem;
+            padding: 0.9rem 1.5rem;
+            background: linear-gradient(135deg, var(--rose-deep), var(--plum));
+            color: white;
+            border: 2px solid var(--gold);
+            border-radius: 25px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(139, 74, 107, 0.4);
+            transition: all 0.3s;
+            z-index: 1000;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 25px rgba(139, 74, 107, 0.5);
+        }
+        .save-btn:active {
+            transform: scale(0.95);
+        }
+        .save-btn.saved {
+            background: linear-gradient(135deg, var(--success), #5da862);
+            border-color: var(--success);
+        }
+        .add-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .add-form input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--rose-blush);
+            border-radius: 10px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .add-form input:focus {
+            outline: none;
+            border-color: var(--plum);
+        }
+        .add-form button {
+            padding: 0.8rem 1.2rem;
+            background: var(--plum);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (max-width: 600px) {
+            .prayer-grid { grid-template-columns: repeat(3, 1fr); }
+            .nav-tab { padding: 0.4rem 0.6rem; font-size: 0.7rem; }
+            .bismillah { font-size: 1.5rem; }
+            .header h1 { font-size: 1.3rem; }
+            .progress-circle { width: 75px; height: 75px; }
+            .progress-circle::before { width: 55px; height: 55px; }
+            .dhikr-item { flex-direction: column; text-align: center; }
+            .learning-arabic { font-size: 2rem; }
+        }
+        
+        /* Standalone mode adjustments */
+        @media (display-mode: standalone) {
+            .header {
+                padding-top: calc(3rem + env(safe-area-inset-top));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <button class="install-banner-close" onclick="dismissInstall()">×</button>
+        <div class="install-banner-content">
+            <div class="install-banner-icon">🌙</div>
+            <div class="install-banner-text">
+                <div class="install-banner-title">Installer l'application</div>
+                <div class="install-banner-subtitle">Accès rapide depuis ton écran d'accueil ✨</div>
+            </div>
+            <button class="install-banner-btn" onclick="installApp()">Installer</button>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <h1>✨ Mon Journal Islamique ✨</h1>
+        <div class="date-display" id="currentDate"></div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-section="accueil">🏠 Accueil</button>
+        <button class="nav-tab" data-section="prieres">🕌 Prières</button>
+        <button class="nav-tab" data-section="dhikr">📿 Dhikr</button>
+        <button class="nav-tab" data-section="routine">☀️ Routine</button>
+        <button class="nav-tab" data-section="sunna">🌙 Sunna</button>
+        <button class="nav-tab" data-section="apprendre">📖 Apprendre</button>
+        <button class="nav-tab" data-section="cours">🎓 Cours</button>
+        <button class="nav-tab" data-section="journal">✍️ Journal</button>
+    </nav>
+
+    <main class="main-container">
+        <!-- ACCUEIL -->
+        <section class="section active" id="accueil">
+            <div class="card motivation-card">
+                <div class="motivation-icon">🌸</div>
+                <div class="motivation-text" id="dailyQuote">« Certes, Allah est avec les patients. »<br><small style="opacity:0.7;font-family:Nunito;font-size:0.8rem;">— Sourate Al-Baqarah, 2:153</small></div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📊 Ma Progression du Jour</h2>
+                <div class="progress-ring">
+                    <div class="progress-item">
+                        <div class="progress-circle" id="prayerProgress" style="--progress: 0%"><span class="progress-value">0/5</span></div>
+                        <div class="progress-label">Prières</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-circle" id="dhikrProgress" style="--progress: 0%"><span class="progress-value">0%</span></div>
+                        <div class="progress-label">Dhikr</div>
+                    </div>
+                    <div class="progress-item">
+                        <div class="progress-circle" id="sunnaProgress" style="--progress: 0%"><span class="progress-value">0%</span></div>
+                        <div class="progress-label">Sunna</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📅 Cette Semaine</h2>
+                <div class="week-grid" id="weekGrid"></div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">🏆 Mes Statistiques</h2>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-value" id="streakCount">0</div><div class="stat-label">Jours consécutifs</div></div>
+                    <div class="stat-item"><div class="stat-value" id="totalPrayers">0</div><div class="stat-label">Prières totales</div></div>
+                    <div class="stat-item"><div class="stat-value" id="totalDhikr">0</div><div class="stat-label">Dhikr total</div></div>
+                    <div class="stat-item"><div class="stat-value" id="daysActive">0</div><div class="stat-label">Jours actifs</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIERES -->
+        <section class="section" id="prieres">
+            <div class="card">
+                <h2 class="card-title">🕌 Mes 5 Prières Obligatoires</h2>
+                <div class="prayer-grid">
+                    <div class="prayer-item" data-prayer="fajr"><div class="prayer-name">Fajr</div><div class="prayer-arabic">الفجر</div></div>
+                    <div class="prayer-item" data-prayer="dhuhr"><div class="prayer-name">Dhuhr</div><div class="prayer-arabic">الظهر</div></div>
+                    <div class="prayer-item" data-prayer="asr"><div class="prayer-name">Asr</div><div class="prayer-arabic">العصر</div></div>
+                    <div class="prayer-item" data-prayer="maghrib"><div class="prayer-name">Maghrib</div><div class="prayer-arabic">المغرب</div></div>
+                    <div class="prayer-item" data-prayer="isha"><div class="prayer-name">Isha</div><div class="prayer-arabic">العشاء</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">✨ Prières Surérogatoires</h2>
+                <div class="checklist" id="nawafil">
+                    <div class="checklist-item" data-item="fajr-sunnah"><div class="checkbox"></div><div class="checklist-text"><div class="main">2 Rak'at avant Fajr</div><div class="sub">La meilleure des sunna 💎</div></div></div>
+                    <div class="checklist-item" data-item="dhuhr-before"><div class="checkbox"></div><div class="checklist-text"><div class="main">4 Rak'at avant Dhuhr</div><div class="sub">Sunna Muakkadah</div></div></div>
+                    <div class="checklist-item" data-item="dhuhr-after"><div class="checkbox"></div><div class="checklist-text"><div class="main">2 Rak'at après Dhuhr</div><div class="sub">Sunna Muakkadah</div></div></div>
+                    <div class="checklist-item" data-item="maghrib-after"><div class="checkbox"></div><div class="checklist-text"><div class="main">2 Rak'at après Maghrib</div><div class="sub">Sunna Muakkadah</div></div></div>
+                    <div class="checklist-item" data-item="isha-after"><div class="checkbox"></div><div class="checklist-text"><div class="main">2 Rak'at après Isha</div><div class="sub">Sunna Muakkadah</div></div></div>
+                    <div class="checklist-item" data-item="witr"><div class="checkbox"></div><div class="checklist-text"><div class="main">Prière du Witr</div><div class="sub">Avant de dormir 🌙</div></div></div>
+                    <div class="checklist-item" data-item="duha"><div class="checkbox"></div><div class="checklist-text"><div class="main">Prière de Duha</div><div class="sub">Entre lever du soleil et Dhuhr ☀️</div></div></div>
+                    <div class="checklist-item" data-item="tahajjud"><div class="checkbox"></div><div class="checklist-text"><div class="main">Tahajjud</div><div class="sub">Prière de la nuit ✨</div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DHIKR -->
+        <section class="section" id="dhikr">
+            <div class="card">
+                <h2 class="card-title">📿 Mon Dhikr Quotidien</h2>
+                <p style="color:var(--text-soft);margin-bottom:1rem;font-size:0.85rem;">Clique sur + pour compter 💕</p>
+                <div class="dhikr-item">
+                    <div class="dhikr-text"><div class="dhikr-arabic">سُبْحَانَ اللَّهِ</div><div class="dhikr-translation">SubhanAllah - Gloire à Allah</div></div>
+                    <div class="dhikr-counter">
+                        <button class="counter-btn" onclick="updateCounter('subhanallah',-1)">−</button>
+                        <div class="counter-display"><span class="counter-value" id="subhanallah-count">0</span><span class="counter-target">/ 33</span></div>
+                        <button class="counter-btn" onclick="updateCounter('subhanallah',1)">+</button>
+                    </div>
+                </div>
+                <div class="dhikr-item">
+                    <div class="dhikr-text"><div class="dhikr-arabic">الْحَمْدُ لِلَّهِ</div><div class="dhikr-translation">Alhamdulillah - Louange à Allah</div></div>
+                    <div class="dhikr-counter">
+                        <button class="counter-btn" onclick="updateCounter('alhamdulillah',-1)">−</button>
+                        <div class="counter-display"><span class="counter-value" id="alhamdulillah-count">0</span><span class="counter-target">/ 33</span></div>
+                        <button class="counter-btn" onclick="updateCounter('alhamdulillah',1)">+</button>
+                    </div>
+                </div>
+                <div class="dhikr-item">
+                    <div class="dhikr-text"><div class="dhikr-arabic">اللَّهُ أَكْبَرُ</div><div class="dhikr-translation">Allahu Akbar - Allah est le Plus Grand</div></div>
+                    <div class="dhikr-counter">
+                        <button class="counter-btn" onclick="updateCounter('allahuakbar',-1)">−</button>
+                        <div class="counter-display"><span class="counter-value" id="allahuakbar-count">0</span><span class="counter-target">/ 34</span></div>
+                        <button class="counter-btn" onclick="updateCounter('allahuakbar',1)">+</button>
+                    </div>
+                </div>
+                <div class="dhikr-item">
+                    <div class="dhikr-text"><div class="dhikr-arabic">أَسْتَغْفِرُ اللَّهَ</div><div class="dhikr-translation">Astaghfirullah - Je demande pardon</div></div>
+                    <div class="dhikr-counter">
+                        <button class="counter-btn" onclick="updateCounter('astaghfirullah',-1)">−</button>
+                        <div class="counter-display"><span class="counter-value" id="astaghfirullah-count">0</span><span class="counter-target">/ 100</span></div>
+                        <button class="counter-btn" onclick="updateCounter('astaghfirullah',1)">+</button>
+                    </div>
+                </div>
+                <div class="dhikr-item">
+                    <div class="dhikr-text"><div class="dhikr-arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</div><div class="dhikr-translation">Salat sur le Prophète ﷺ</div></div>
+                    <div class="dhikr-counter">
+                        <button class="counter-btn" onclick="updateCounter('salawat',-1)">−</button>
+                        <div class="counter-display"><span class="counter-value" id="salawat-count">0</span><span class="counter-target">/ 100</span></div>
+                        <button class="counter-btn" onclick="updateCounter('salawat',1)">+</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROUTINE -->
+        <section class="section" id="routine">
+            <div class="card">
+                <h2 class="card-title">🌅 Routine du Matin</h2>
+                <span class="routine-time">☀️ Après Fajr</span>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="morning-adhkar"><div class="checkbox"></div><div class="checklist-text"><div class="main">Adhkar du matin</div><div class="sub">Protection pour la journée</div></div></div>
+                    <div class="checklist-item" data-item="morning-quran"><div class="checkbox"></div><div class="checklist-text"><div class="main">Lecture du Coran</div><div class="sub">Au moins 1 page 📖</div></div></div>
+                    <div class="checklist-item" data-item="morning-ayat-kursi"><div class="checkbox"></div><div class="checklist-text"><div class="main">Ayat al-Kursi</div><div class="sub">Protection jusqu'au soir ✨</div></div></div>
+                    <div class="checklist-item" data-item="morning-3qul"><div class="checkbox"></div><div class="checklist-text"><div class="main">3 Qul (3 fois)</div><div class="sub">Al-Ikhlas, Al-Falaq, An-Nas</div></div></div>
+                </div>
+                <div class="dua-card" style="margin-top:1rem;">
+                    <div class="dua-title">💎 Dua du Matin</div>
+                    <div class="dua-arabic">اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ</div>
+                    <div class="dua-transliteration">Allahumma bika asbahnaa wa bika amsaynaa...</div>
+                    <div class="dua-translation">Ô Allah, c'est par Toi que nous entrons dans le matin...</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">🌙 Routine du Soir</h2>
+                <span class="routine-time">🌆 Avant de dormir</span>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="evening-adhkar"><div class="checkbox"></div><div class="checklist-text"><div class="main">Adhkar du soir</div><div class="sub">Protection pour la nuit</div></div></div>
+                    <div class="checklist-item" data-item="evening-mulk"><div class="checkbox"></div><div class="checklist-text"><div class="main">Sourate Al-Mulk</div><div class="sub">Protection dans la tombe 🛡️</div></div></div>
+                    <div class="checklist-item" data-item="evening-3qul"><div class="checkbox"></div><div class="checklist-text"><div class="main">3 Qul + souffler dans les mains</div><div class="sub">Passer sur le corps</div></div></div>
+                    <div class="checklist-item" data-item="evening-wudu"><div class="checkbox"></div><div class="checklist-text"><div class="main">Dormir en état de pureté</div><div class="sub">Ablutions avant de dormir</div></div></div>
+                </div>
+                <div class="dua-card" style="margin-top:1rem;">
+                    <div class="dua-title">🛏️ Dua avant de dormir</div>
+                    <div class="dua-arabic">بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا</div>
+                    <div class="dua-transliteration">Bismika Allahumma amootu wa ahyaa</div>
+                    <div class="dua-translation">C'est en Ton nom, ô Allah, que je meurs et que je vis.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUNNA -->
+        <section class="section" id="sunna">
+            <div class="card">
+                <h2 class="card-title">🌟 Sunna Quotidiennes</h2>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="sunna-siwak"><div class="checkbox"></div><div class="checklist-text"><div class="main">Utiliser le Siwak</div><div class="sub">Purifie la bouche, plaît à Allah</div></div></div>
+                    <div class="checklist-item" data-item="sunna-bismillah"><div class="checkbox"></div><div class="checklist-text"><div class="main">Bismillah avant de manger</div><div class="sub">Manger avec la main droite</div></div></div>
+                    <div class="checklist-item" data-item="sunna-salam"><div class="checkbox"></div><div class="checklist-text"><div class="main">Répandre le Salam</div><div class="sub">As-salamu alaykum 💕</div></div></div>
+                    <div class="checklist-item" data-item="sunna-smile"><div class="checkbox"></div><div class="checklist-text"><div class="main">Sourire</div><div class="sub">C'est une sadaqa 😊</div></div></div>
+                    <div class="checklist-item" data-item="sunna-parents"><div class="checkbox"></div><div class="checklist-text"><div class="main">Bonté envers les parents</div><div class="sub">Appeler, aider, prier pour eux</div></div></div>
+                    <div class="checklist-item" data-item="sunna-charity"><div class="checkbox"></div><div class="checklist-text"><div class="main">Sadaqa</div><div class="sub">Même une bonne parole</div></div></div>
+                    <div class="checklist-item" data-item="sunna-water"><div class="checkbox"></div><div class="checklist-text"><div class="main">Boire assis en 3 gorgées</div><div class="sub">Bismillah et Alhamdulillah</div></div></div>
+                    <div class="checklist-item" data-item="sunna-right"><div class="checkbox"></div><div class="checklist-text"><div class="main">Commencer par la droite</div><div class="sub">S'habiller, manger, donner...</div></div></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📅 Sunna Hebdomadaires</h2>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="sunna-kahf"><div class="checkbox"></div><div class="checklist-text"><div class="main">Sourate Al-Kahf (Vendredi)</div><div class="sub">Lumière entre deux vendredis ✨</div></div></div>
+                    <div class="checklist-item" data-item="sunna-fast-monday"><div class="checkbox"></div><div class="checklist-text"><div class="main">Jeûne du Lundi</div><div class="sub">Jour de naissance du Prophète ﷺ</div></div></div>
+                    <div class="checklist-item" data-item="sunna-fast-thursday"><div class="checkbox"></div><div class="checklist-text"><div class="main">Jeûne du Jeudi</div><div class="sub">Les actes sont présentés à Allah</div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPRENDRE -->
+        <section class="section" id="apprendre">
+            <div class="card learning-card">
+                <div class="learning-label">✨ Nom d'Allah du Jour ✨</div>
+                <div class="learning-arabic" id="allah-name-arabic">الرَّحْمَٰنُ</div>
+                <div class="learning-name" id="allah-name">Ar-Rahman</div>
+                <div class="learning-meaning" id="allah-meaning">Le Tout Miséricordieux</div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📜 Hadith du Jour</h2>
+                <div class="hadith-card">
+                    <div class="hadith-text" id="daily-hadith">Le Messager d'Allah ﷺ a dit : « Les actes ne valent que par les intentions. »</div>
+                    <div class="hadith-source" id="hadith-source">— Al-Bukhari et Muslim</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📖 Verset du Jour</h2>
+                <div class="dua-card">
+                    <div class="dua-arabic" id="daily-verse-arabic">وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ</div>
+                    <div class="dua-translation" id="daily-verse-translation">« Et quiconque place sa confiance en Allah, Il lui suffit. »</div>
+                    <div class="hadith-source" id="daily-verse-source">— Sourate At-Talaq, 65:3</div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">🎯 Suivi d'Apprentissage</h2>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="learn-name"><div class="checkbox"></div><div class="checklist-text"><div class="main">Nom d'Allah appris</div></div></div>
+                    <div class="checklist-item" data-item="learn-hadith"><div class="checkbox"></div><div class="checklist-text"><div class="main">Hadith médité</div></div></div>
+                    <div class="checklist-item" data-item="learn-verse"><div class="checkbox"></div><div class="checklist-text"><div class="main">Verset mémorisé</div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COURS -->
+        <section class="section" id="cours">
+            <div class="card">
+                <h2 class="card-title">🎓 Mes Cours de Religion</h2>
+                <p style="color:var(--text-soft);margin-bottom:1rem;font-size:0.85rem;">Clique sur un cours pour +5%</p>
+                <div id="courses-list">
+                    <div class="course-item" data-course="aqida"><div class="course-icon">🕋</div><div class="course-info"><div class="course-name">Aqida</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>
+                    <div class="course-item" data-course="fiqh"><div class="course-icon">📚</div><div class="course-info"><div class="course-name">Fiqh</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>
+                    <div class="course-item" data-course="tajweed"><div class="course-icon">🎤</div><div class="course-info"><div class="course-name">Tajweed</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>
+                    <div class="course-item" data-course="sira"><div class="course-icon">🌟</div><div class="course-info"><div class="course-name">Sira</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>
+                    <div class="course-item" data-course="arabic"><div class="course-icon">🔤</div><div class="course-info"><div class="course-name">Arabe</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>
+                </div>
+                <div class="add-form">
+                    <input type="text" id="new-course-name" placeholder="Ajouter un cours...">
+                    <button onclick="addCourse()">+ Ajouter</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="card-title">📝 Notes de Cours</h2>
+                <textarea class="journal-area" id="course-notes" placeholder="Ce que j'ai appris aujourd'hui..."></textarea>
+            </div>
+        </section>
+
+        <!-- JOURNAL -->
+        <section class="section" id="journal">
+            <div class="card">
+                <h2 class="card-title">💭 Réflexion Spirituelle</h2>
+                <textarea class="journal-area" id="spiritual-reflection" placeholder="Ma connexion avec Allah aujourd'hui..."></textarea>
+            </div>
+            <div class="card">
+                <h2 class="card-title">🤲 Mes Duas</h2>
+                <textarea class="journal-area" id="personal-duas" placeholder="Ce pour quoi je fais dua..."></textarea>
+            </div>
+            <div class="card">
+                <h2 class="card-title">🌟 Gratitude - Al-Hamdulillah</h2>
+                <textarea class="journal-area" id="gratitude" placeholder="3 choses pour lesquelles je suis reconnaissante..."></textarea>
+            </div>
+            <div class="card">
+                <h2 class="card-title">💪 Muhasaba</h2>
+                <div class="checklist">
+                    <div class="checklist-item" data-item="muhasaba-good"><div class="checkbox"></div><div class="checklist-text"><div class="main">J'ai fait une bonne action</div></div></div>
+                    <div class="checklist-item" data-item="muhasaba-sins"><div class="checkbox"></div><div class="checklist-text"><div class="main">J'ai évité les péchés</div></div></div>
+                    <div class="checklist-item" data-item="muhasaba-tongue"><div class="checkbox"></div><div class="checklist-text"><div class="main">J'ai préservé ma langue</div></div></div>
+                    <div class="checklist-item" data-item="muhasaba-patience"><div class="checkbox"></div><div class="checklist-text"><div class="main">J'ai fait preuve de patience</div></div></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <button class="save-btn" onclick="saveProgress()">💾 Sauvegarder</button>
+
+    <script>
+        // PWA Install functionality
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            // Show install banner after a delay
+            setTimeout(() => {
+                if (!localStorage.getItem('installDismissed')) {
+                    installBanner.classList.add('show');
+                }
+            }, 3000);
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('App installed');
+                    }
+                    deferredPrompt = null;
+                    installBanner.classList.remove('show');
+                });
+            }
+        }
+
+        function dismissInstall() {
+            installBanner.classList.remove('show');
+            localStorage.setItem('installDismissed', 'true');
+        }
+
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+
+        // App data and functionality
+        const allahNames = [
+            {arabic:"الرَّحْمَٰنُ",name:"Ar-Rahman",meaning:"Le Tout Miséricordieux"},
+            {arabic:"الرَّحِيمُ",name:"Ar-Rahim",meaning:"Le Très Miséricordieux"},
+            {arabic:"الْمَلِكُ",name:"Al-Malik",meaning:"Le Roi"},
+            {arabic:"الْقُدُّوسُ",name:"Al-Quddus",meaning:"Le Saint"},
+            {arabic:"السَّلَامُ",name:"As-Salam",meaning:"La Paix"},
+            {arabic:"الْعَزِيزُ",name:"Al-Aziz",meaning:"Le Tout Puissant"},
+            {arabic:"الْخَالِقُ",name:"Al-Khaliq",meaning:"Le Créateur"},
+            {arabic:"الْغَفَّارُ",name:"Al-Ghaffar",meaning:"Le Tout Pardonnant"},
+            {arabic:"الرَّزَّاقُ",name:"Ar-Razzaq",meaning:"Le Pourvoyeur"},
+            {arabic:"اَلْعَلِيمُ",name:"Al-Alim",meaning:"L'Omniscient"},
+            {arabic:"السَّمِيعُ",name:"As-Sami",meaning:"L'Audient"},
+            {arabic:"الْبَصِيرُ",name:"Al-Basir",meaning:"Le Clairvoyant"},
+            {arabic:"الْوَدُودُ",name:"Al-Wadud",meaning:"Le Bien-Aimant"},
+            {arabic:"التَّوَّابُ",name:"At-Tawwab",meaning:"Celui qui accepte le repentir"}
+        ];
+        const hadiths = [
+            {text:"Le Messager d'Allah ﷺ a dit : « Les actes ne valent que par les intentions. »",source:"Al-Bukhari et Muslim"},
+            {text:"Le Messager d'Allah ﷺ a dit : « Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne. »",source:"Al-Bukhari"},
+            {text:"Le Messager d'Allah ﷺ a dit : « Souriez à votre frère, c'est une aumône. »",source:"At-Tirmidhi"},
+            {text:"Le Messager d'Allah ﷺ a dit : « La pureté est la moitié de la foi. »",source:"Muslim"},
+            {text:"Le Messager d'Allah ﷺ a dit : « Celui qui prend un chemin pour acquérir un savoir, Allah lui facilite un chemin vers le Paradis. »",source:"Muslim"},
+            {text:"Le Messager d'Allah ﷺ a dit : « Facilitez et ne rendez pas les choses difficiles. »",source:"Al-Bukhari et Muslim"},
+            {text:"Le Messager d'Allah ﷺ a dit : « Les meilleurs d'entre vous sont ceux qui ont le meilleur comportement. »",source:"Al-Bukhari"}
+        ];
+        const verses = [
+            {arabic:"وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ",translation:"Quiconque place sa confiance en Allah, Il lui suffit.",source:"At-Talaq, 65:3"},
+            {arabic:"فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",translation:"Avec la difficulté vient la facilité.",source:"Ash-Sharh, 94:5"},
+            {arabic:"إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",translation:"Allah est avec les patients.",source:"Al-Baqarah, 2:153"},
+            {arabic:"ادْعُونِي أَسْتَجِبْ لَكُمْ",translation:"Invoquez-Moi, Je vous exaucerai.",source:"Ghafir, 40:60"},
+            {arabic:"وَقُل رَّبِّ زِدْنِي عِلْمًا",translation:"Seigneur, accrois mes connaissances.",source:"Ta-Ha, 20:114"}
+        ];
+        const quotes = [
+            "« Certes, Allah est avec les patients. »<br><small style='opacity:0.7;font-size:0.8rem;'>— Al-Baqarah, 2:153</small>",
+            "« Avec la difficulté vient la facilité. »<br><small style='opacity:0.7;font-size:0.8rem;'>— Ash-Sharh, 94:5</small>",
+            "« Invoquez-Moi, Je vous exaucerai. »<br><small style='opacity:0.7;font-size:0.8rem;'>— Ghafir, 40:60</small>",
+            "« Ne désespérez pas de la miséricorde d'Allah. »<br><small style='opacity:0.7;font-size:0.8rem;'>— Yusuf, 12:87</small>"
+        ];
+
+        let state = {
+            date: new Date().toDateString(),
+            prayers: {fajr:false,dhuhr:false,asr:false,maghrib:false,isha:false},
+            dhikr: {subhanallah:0,alhamdulillah:0,allahuakbar:0,astaghfirullah:0,salawat:0},
+            checklists: {},
+            courses: {},
+            journals: {},
+            stats: {streak:0,totalPrayers:0,totalDhikr:0,daysActive:0},
+            weekData: {}
+        };
+
+        function init() {
+            loadState();
+            updateDate();
+            setupNavigation();
+            setupPrayers();
+            setupChecklists();
+            setupCourses();
+            updateDailyContent();
+            updateProgress();
+            updateWeekGrid();
+            updateStats();
+            loadJournals();
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('islamicJournalGirly');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed.date !== new Date().toDateString()) {
+                    parsed.weekData[parsed.date] = {prayers:Object.values(parsed.prayers).filter(p=>p).length};
+                    if (Object.values(parsed.prayers).filter(p=>p).length >= 3) parsed.stats.streak++;
+                    else parsed.stats.streak = 0;
+                    parsed.stats.daysActive++;
+                    parsed.date = new Date().toDateString();
+                    parsed.prayers = {fajr:false,dhuhr:false,asr:false,maghrib:false,isha:false};
+                    parsed.dhikr = {subhanallah:0,alhamdulillah:0,allahuakbar:0,astaghfirullah:0,salawat:0};
+                    parsed.checklists = {};
+                    parsed.journals = {};
+                }
+                state = parsed;
+            }
+        }
+
+        function saveState() { localStorage.setItem('islamicJournalGirly', JSON.stringify(state)); }
+
+        function updateDate() {
+            const options = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fr-FR',options);
+        }
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(tab.dataset.section).classList.add('active');
+                });
+            });
+        }
+
+        function setupPrayers() {
+            document.querySelectorAll('.prayer-item').forEach(item => {
+                const prayer = item.dataset.prayer;
+                if (state.prayers[prayer]) item.classList.add('completed');
+                item.addEventListener('click', () => {
+                    state.prayers[prayer] = !state.prayers[prayer];
+                    item.classList.toggle('completed');
+                    if (state.prayers[prayer]) state.stats.totalPrayers++;
+                    updateProgress();
+                    saveState();
+                });
+            });
+        }
+
+        function updateCounter(type, change) {
+            state.dhikr[type] = Math.max(0, state.dhikr[type] + change);
+            document.getElementById(`${type}-count`).textContent = state.dhikr[type];
+            if (change > 0) state.stats.totalDhikr++;
+            updateProgress();
+            saveState();
+        }
+
+        function setupChecklists() {
+            document.querySelectorAll('.checklist-item').forEach(item => {
+                const key = item.dataset.item;
+                if (state.checklists[key]) item.classList.add('checked');
+                item.addEventListener('click', () => {
+                    state.checklists[key] = !state.checklists[key];
+                    item.classList.toggle('checked');
+                    updateProgress();
+                    saveState();
+                });
+            });
+        }
+
+        function setupCourses() {
+            document.querySelectorAll('.course-item').forEach(item => {
+                const course = item.dataset.course;
+                if (state.courses[course]) {
+                    item.querySelector('.course-progress-fill').style.width = `${state.courses[course]}%`;
+                    item.querySelector('.course-percentage').textContent = `${state.courses[course]}%`;
+                }
+                item.addEventListener('click', () => {
+                    const current = state.courses[course] || 0;
+                    const newProgress = Math.min(100, current + 5);
+                    state.courses[course] = newProgress;
+                    item.querySelector('.course-progress-fill').style.width = `${newProgress}%`;
+                    item.querySelector('.course-percentage').textContent = `${newProgress}%`;
+                    saveState();
+                });
+            });
+        }
+
+        function addCourse() {
+            const input = document.getElementById('new-course-name');
+            const name = input.value.trim();
+            if (!name) return;
+            const id = name.toLowerCase().replace(/\s+/g,'-');
+            const icons = ['📖','🎯','✨','💫','🌙','⭐','💎'];
+            const icon = icons[Math.floor(Math.random()*icons.length)];
+            const html = `<div class="course-item" data-course="${id}"><div class="course-icon">${icon}</div><div class="course-info"><div class="course-name">${name}</div><div class="course-progress-bar"><div class="course-progress-fill" style="width:0%"></div></div></div><div class="course-percentage">0%</div></div>`;
+            document.getElementById('courses-list').insertAdjacentHTML('beforeend',html);
+            input.value = '';
+            const newItem = document.getElementById('courses-list').lastElementChild;
+            newItem.addEventListener('click', () => {
+                const current = state.courses[id] || 0;
+                const newProgress = Math.min(100, current + 5);
+                state.courses[id] = newProgress;
+                newItem.querySelector('.course-progress-fill').style.width = `${newProgress}%`;
+                newItem.querySelector('.course-percentage').textContent = `${newProgress}%`;
+                saveState();
+            });
+        }
+
+        function updateDailyContent() {
+            const day = Math.floor((new Date() - new Date(new Date().getFullYear(),0,0))/(1000*60*60*24));
+            const name = allahNames[day % allahNames.length];
+            document.getElementById('allah-name-arabic').textContent = name.arabic;
+            document.getElementById('allah-name').textContent = name.name;
+            document.getElementById('allah-meaning').textContent = name.meaning;
+            const hadith = hadiths[day % hadiths.length];
+            document.getElementById('daily-hadith').textContent = hadith.text;
+            document.getElementById('hadith-source').textContent = `— ${hadith.source}`;
+            const verse = verses[day % verses.length];
+            document.getElementById('daily-verse-arabic').textContent = verse.arabic;
+            document.getElementById('daily-verse-translation').textContent = `« ${verse.translation} »`;
+            document.getElementById('daily-verse-source').textContent = `— ${verse.source}`;
+            document.getElementById('dailyQuote').innerHTML = quotes[day % quotes.length];
+        }
+
+        function updateProgress() {
+            const prayersDone = Object.values(state.prayers).filter(p=>p).length;
+            document.getElementById('prayerProgress').style.setProperty('--progress',`${(prayersDone/5)*100}%`);
+            document.getElementById('prayerProgress').querySelector('.progress-value').textContent = `${prayersDone}/5`;
+            const targets = {subhanallah:33,alhamdulillah:33,allahuakbar:34,astaghfirullah:100,salawat:100};
+            let dhikrTotal=0,dhikrMax=0;
+            Object.keys(targets).forEach(k=>{dhikrTotal+=Math.min(state.dhikr[k],targets[k]);dhikrMax+=targets[k];});
+            const dhikrPct = Math.round((dhikrTotal/dhikrMax)*100);
+            document.getElementById('dhikrProgress').style.setProperty('--progress',`${dhikrPct}%`);
+            document.getElementById('dhikrProgress').querySelector('.progress-value').textContent = `${dhikrPct}%`;
+            const sunnaItems = ['sunna-siwak','sunna-bismillah','sunna-salam','sunna-smile','sunna-parents','sunna-charity','sunna-water','sunna-right'];
+            const sunnaDone = sunnaItems.filter(i=>state.checklists[i]).length;
+            const sunnaPct = Math.round((sunnaDone/sunnaItems.length)*100);
+            document.getElementById('sunnaProgress').style.setProperty('--progress',`${sunnaPct}%`);
+            document.getElementById('sunnaProgress').querySelector('.progress-value').textContent = `${sunnaPct}%`;
+        }
+
+        function updateWeekGrid() {
+            const grid = document.getElementById('weekGrid');
+            const today = new Date();
+            const days = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+            grid.innerHTML = '';
+            for(let i=-3;i<=3;i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate()+i);
+                const isToday = i===0;
+                const data = state.weekData[d.toDateString()];
+                grid.innerHTML += `<div class="week-day ${isToday?'today':''}"><div class="day-name">${days[d.getDay()]}</div><div class="day-num">${d.getDate()}</div><div class="day-status">${isToday?'💕':(data?(data.prayers>=3?'✓':'○'):'·')}</div></div>`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('streakCount').textContent = state.stats.streak;
+            document.getElementById('totalPrayers').textContent = state.stats.totalPrayers;
+            document.getElementById('totalDhikr').textContent = state.stats.totalDhikr;
+            document.getElementById('daysActive').textContent = state.stats.daysActive;
+        }
+
+        function loadJournals() {
+            ['course-notes','spiritual-reflection','personal-duas','gratitude'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && state.journals[id]) el.value = state.journals[id];
+                if (el) el.addEventListener('input', () => { state.journals[id] = el.value; });
+            });
+        }
+
+        function saveProgress() {
+            saveState();
+            const btn = document.querySelector('.save-btn');
+            btn.classList.add('saved');
+            btn.innerHTML = '✓ Sauvegardé !';
+            setTimeout(() => { btn.classList.remove('saved'); btn.innerHTML = '💾 Sauvegarder'; }, 2000);
+        }
+
+        setInterval(saveState, 30000);
+        init();
+    </script>
+</body>
+</html>
